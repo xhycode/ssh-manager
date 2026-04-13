@@ -1,0 +1,46 @@
+version: "3.8"
+
+services:
+  flutter-build:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ssh-manager-flutter:latest
+    container_name: flutter-ssh-build
+    volumes:
+      - .:/build
+      - ./output:/output
+    working_dir: /build
+    environment:
+      - PATH=/opt/flutter/bin:/opt/flutter/bin
+      - JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+    command: flutter build apk --release
+    profiles:
+      - build
+    networks:
+      - build-network
+
+  flutter-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ssh-manager-flutter:latest
+    container_name: flutter-ssh-dev
+    volumes:
+      - .:/build
+      - ./output:/output
+    working_dir: /build
+    ports:
+      - "8080:8080"
+    environment:
+      - PATH=/opt/flutter/bin:/opt/flutter/bin
+      - JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+    command: flutter run -d linux
+    profiles:
+      - dev
+    networks:
+      - build-network
+
+networks:
+  build-network:
+    driver: bridge
